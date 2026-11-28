@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Jelly Planet</title>
+    <style>:root{--ink:#1a1240;--cream:#fff6e4;--jelly:#3fe0cf;--gold:#ffd23f;--spike:#ff4a6e;--title:"Rubik", system-ui, sans-serif;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}html,body{height:100%;color:var(--cream);font-family:var(--title);-webkit-user-select:none;user-select:none;touch-action:none;background:#120a36;margin:0;overflow:hidden}canvas{display:block}.hud{pointer-events:none;position:fixed;inset:0}.counts{top:calc(env(safe-area-inset-top,0px) + 14px);justify-content:space-between;gap:12px;display:flex;position:absolute;left:14px;right:14px}.count{letter-spacing:.02em;font-variant-numeric:tabular-nums;background:#120a369e;border:2px solid #fff6e4d9;border-radius:999px;align-items:center;gap:8px;padding:6px 14px 6px 8px;font-size:24px;font-style:italic;font-weight:800;transition:transform .12s ease-out;display:flex}.count.pop{transform:scale(1.18)}.icon{border-radius:50%;width:26px;height:26px}.icon.jelly{background:radial-gradient(circle at 35% 30%, #e8fffb 0 12%, var(--jelly) 30%, #12907f 100%)}.icon.coin{background:radial-gradient(circle at 35% 30%, #fff8c8 0 12%, var(--gold) 34%, #c8860a 100%)}.icon.heart{background:#ff6a9a;border-radius:6px 50% 50%;transform:rotate(45deg)scale(.72)}.count.save{margin-right:auto}.banner{text-align:center;opacity:0;transition:opacity .25s ease-out,transform .35s cubic-bezier(.2,1.6,.4,1);position:absolute;top:34%;left:0;right:0;transform:scale(.8)}.banner.on{opacity:1;transform:scale(1)}.banner b{text-shadow:0 4px 0 var(--ink), 0 8px 18px #00000073;font-size:clamp(38px,12vw,72px);font-style:italic;font-weight:900;line-height:1;display:block}.banner span{letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 0 var(--ink);margin-top:10px;font-size:16px;font-weight:700;display:block}.gate{padding:0 max(16px, env(safe-area-inset-right,0px)) 0 max(16px, env(safe-area-inset-left,0px));text-align:center;background:radial-gradient(at 50% 40%,#28146e8c,#0a061ed9);flex-direction:column;justify-content:center;align-items:center;gap:14px;transition:opacity .4s ease-out;display:flex;position:fixed;inset:0}.gate.off{opacity:0;pointer-events:none}.gate small{letter-spacing:.3em;color:var(--jelly);font-size:13px;font-weight:700}.gate h1{text-shadow:0 5px 0 var(--ink);margin:0;font-size:clamp(40px,13vw,84px);font-style:italic;font-weight:900;line-height:.95}.gate p{color:#fff6e4db;max-width:30ch;margin:0;font-size:15px;line-height:1.45}.gate button,.again{pointer-events:auto;font:800 italic 18px var(--title);letter-spacing:.06em;color:var(--ink);background:var(--gold);cursor:pointer;border:0;border-radius:999px;margin-top:8px;padding:14px 30px;box-shadow:0 5px #b07a10}.gate button:active,.again:active{transform:translateY(3px);box-shadow:0 2px #b07a10}.again{left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 12%);position:absolute;transform:translate(-50%)}.again:active{transform:translate(-50%,3px)}.hidden{display:none}.tip{left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);text-align:center;letter-spacing:.06em;color:#fff6e4c7;text-shadow:0 2px 0 var(--ink);font-size:13px;font-weight:700;transition:opacity .5s;position:absolute}.embed .gate{display:none}</style>
+    <script type="module" crossorigin src="/squishy-run/play/assets/bonus-DEMrtU4y.js"></script>
+    <link rel="modulepreload" crossorigin href="/squishy-run/play/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="modulepreload" crossorigin href="/squishy-run/play/assets/hats-BU8U_jsx.js">
+    <link rel="modulepreload" crossorigin href="/squishy-run/play/assets/words-DdpsM6OW.js">
+    <link rel="modulepreload" crossorigin href="/squishy-run/play/assets/RoomEnvironment-Vd2oD0eu.js">
+    <link rel="stylesheet" crossorigin href="/squishy-run/play/assets/words-DJpg40uU.css">
+  </head>
+  <body>
+    <div class="hud">
+      <div class="counts">
+        <div class="count" id="jellyBox"><i class="icon jelly"></i><span id="jelly">0</span></div>
+        <div class="count save hidden" id="saveBox"><i class="icon heart"></i><span>1</span></div>
+        <div class="count" id="coinBox"><i class="icon coin"></i><span id="coins">0</span></div>
+      </div>
+      <div class="banner" id="banner"><b id="bannerBig"></b><span id="bannerSmall"></span></div>
+      <div class="tip" id="tip" data-say>Swipe to turn · tap to jump</div>
+      <button class="again hidden" id="again" data-say>Play again</button>
+    </div>
+    <div class="gate" id="gate">
+      <small data-say>BONUS STAGE</small>
+      <h1 data-say>Jelly Planet</h1>
+      <p data-say>Roll over the jelly to mark it. A marked jelly changes colour: roll on it again and you are out. Close a whole frame of marks and it all turns to coins! Keep off the thorns. It gets faster and faster.</p>
+      <button id="go" data-say>Start</button>
+    </div>
+  </body>
+</html>

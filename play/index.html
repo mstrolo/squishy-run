@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#3d97ef" />
+    <title>Squishy Run</title>
+    <link rel="icon" type="image/png" href="/squishy-run/play/icon-192.png" />
+    <link rel="apple-touch-icon" href="/squishy-run/play/icon-192.png" />
+    <!-- the web version, added to a phone's home screen (src/pwa.js) -->
+    <link rel="manifest" href="/squishy-run/play/manifest.webmanifest" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Squishy Run" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script type="module" crossorigin src="/squishy-run/play/assets/index-Bmv5DhJN.js"></script>
+    <link rel="modulepreload" crossorigin href="/squishy-run/play/assets/modulepreload-polyfill-P2Xu9kJm.js">
+    <link rel="stylesheet" crossorigin href="/squishy-run/play/assets/index-BTc-vKuW.css">
+  </head>
+  <body>
+    <div id="loading" class="loading">
+      <div class="load-burst"></div>
+      <div class="load-logo"><b>SQUISHY</b><b>RUN</b></div>
+      <div class="load-stage">
+        <div class="load-wall left"></div>
+        <div class="load-blob"><i class="eye l"></i><i class="eye r"></i><i class="mouth"></i></div>
+        <div class="load-wall right"></div>
+      </div>
+      <div class="load-bar"><i id="load-fill"></i></div>
+      <div id="load-tip" class="load-tip">Hold to squeeze through the walls!</div>
+    </div>
+    <div id="app">
+      <div id="hud" class="hidden">
+        <div class="hud-top">
+          <div>
+            <div id="distance"><span id="dist-num">0</span><small>m</small></div>
+            <div id="coins"><i class="coin"></i><span id="coin-num">0</span></div>
+            <div id="hp" class="hp-bar hidden"><i id="hp-fill"></i><i id="hp-shield"></i><span id="hp-text">100</span></div>
+            <div id="power" class="pw hidden">
+              <svg viewBox="0 0 32 20"><rect x="4" y="5" width="16" height="10" rx="3" fill="#ff8a3d" /><rect x="19" y="8" width="10" height="4" rx="2" fill="#21c7b5" /><circle cx="30" cy="10" r="2" fill="#fff27a" /></svg>
+              <div class="power-bar"><i id="power-fill"></i></div>
+            </div>
+            <div id="pw-magnet" class="pw hidden">
+              <svg viewBox="0 0 32 20"><path d="M9 3a7 7 0 0 1 14 0v9h-5V4a2 2 0 0 0-4 0v8H9Z" fill="#e8394d" transform="rotate(180 16 10)" /><rect x="9" y="13" width="5" height="4" fill="#dfe6ee" /><rect x="18" y="13" width="5" height="4" fill="#dfe6ee" /></svg>
+              <div class="power-bar"><i id="magnet-fill" class="magnet"></i></div>
+            </div>
+            <div id="pw-shield" class="pw hidden">
+              <svg viewBox="0 0 32 20"><path d="M16 2l8 3v5c0 4-3.5 7-8 8-4.5-1-8-4-8-8V5Z" fill="#3f7bff" stroke="#fff" stroke-width="1.5" /></svg>
+              <span>SHIELD</span>
+            </div>
+            <div id="super" class="pw super-meter"><b>SUPER</b><div class="power-bar"><i id="super-fill"></i></div></div>
+            <div id="perk-row" translate="no"></div>
+          </div>
+          <button id="pause-btn" class="round-btn" aria-label="Pause">
+            <svg viewBox="0 0 20 20"><rect x="4" y="3" width="4.5" height="14" rx="1.5" /><rect x="11.5" y="3" width="4.5" height="14" rx="1.5" /></svg>
+          </button>
+        </div>
+        <div id="combo" class="hidden">
+          <div class="combo-label">COMBO</div>
+          <div id="combo-num">x2</div>
+        </div>
+        <div id="rival" class="hidden"><i id="rival-icon" translate="no">🏁</i><b id="rival-name" translate="no"></b><span id="rival-left"></span></div>
+        <div id="popups"></div>
+        <div id="grip" class="hidden"><span>GRIP</span><div class="grip-bar"><i id="grip-fill"></i></div></div>
+        <div id="hint" class="hidden"></div>
+        <div id="boss-bar" class="hidden">
+          <div class="boss-name"><span>BOSS</span> <b id="boss-name"></b></div>
+          <div class="boss-hp"><i id="boss-ghost"></i><i id="boss-fill"></i><u style="left:50%"></u><u style="left:30%"></u></div>
+          <div id="boss-hearts" class="hearts"></div>
+        </div>
+        <div id="race-hud" class="hidden">
+          <div id="race-track" class="race-track"><i class="race-flag">🏁</i><b id="race-me" class="race-dot me"></b></div>
+          <div class="race-info"><span id="race-place">1st</span><b id="race-lead"></b></div>
+          <div id="race-hearts" class="hearts"></div>
+        </div>
+        <button id="item-btn" class="item-btn hidden" aria-label="Use item"><span id="item-icon"></span><small>TAP!</small></button>
+        <button id="strike-btn" class="strike-btn hidden" aria-label="Attack">
+          <svg viewBox="0 0 48 48"><path d="M8 32 12 16l12-7 13 5 5 14-6 10H14Z" fill="#fff" stroke="#1d2a5b" stroke-width="2.5" stroke-linejoin="round" /><path d="M26 12 18 26h6l-3 11 10-15h-6l4-10Z" fill="#ff5a3a" stroke="#1d2a5b" stroke-width="2" stroke-linejoin="round" /></svg>
+          <small>ATTACK!</small>
+        </button>
+        <div id="progress" class="hidden"><div class="prog-bar"><i id="prog-fill"></i><b id="prog-ball"></b></div><span class="prog-flag">🏁</span></div>
+      </div>
+      <div id="speedlines"></div>
+      <div id="banner" class="hidden">
+        <div id="banner-title">WORLD 1</div>
+        <div id="banner-name">STONE</div>
+      </div>
+      <div id="invite-pop" class="invite-pop hidden"><span><span id="invite-icon">🏁</span> <b id="invite-name">Someone</b> <span id="invite-what">wants to race!</span></span><button id="invite-yes" class="big-btn green small">JOIN</button><button id="invite-no" class="round-btn" aria-label="No thanks">✕</button></div>
+      <div id="countdown" class="hidden"><div id="countdown-vs" class="countdown-vs"></div><div id="countdown-num">3</div></div>
+      <div id="ink" class="ink hidden"><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="slimed" class="slimed hidden"></div>
+      <div id="frozen" class="frozen hidden"></div>
+      <div id="rocket-warn" class="rocket-warn hidden">🚀 ROCKET! SWITCH LANES!</div>
+      <div id="super-warn" class="super-warn hidden"></div>
+      <div id="danger-edge" class="danger-edge hidden"></div>
+      <div id="speed-lines" class="speed-lines hidden"></div>
+      <div id="speedup" class="hidden">
+        <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z" /></svg>
+        <span>SPEED UP!</span>
+      </div>
+
+      <section id="menu" class="screen">
+        <div id="build-tag" class="build-tag"></div>
+        <button id="feedback-btn" class="feedback-btn">✉️ <span>FEEDBACK</span></button>
+        <div id="online-status" class="online-status hidden"><i></i><span id="online-text"></span></div>
+        <button id="free-box" class="free-box hidden"><span class="gift">🎁</span><span id="free-box-text">FREE</span></button>
+        <button id="name-chip" class="name-chip" aria-label="Change name">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.5" /><path d="M3.5 21a8.5 8 0 0 1 17 0Z" /></svg>
+          <b id="lv" class="lv">Lv 1</b>
+          <span id="name-chip-text">Player</span>
+          <svg class="pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16Z" /></svg>
+        </button>
+        <div class="logo" translate="no">
+          <div class="logo-top">SQUISHY</div>
+          <div class="logo-bottom">RUN</div>
+          <div class="tagline">Pinch fast. Stay alive.</div>
+        </div>
+        <div class="howto">
+          <div class="howto-card">
+            <svg viewBox="0 0 64 40" class="howto-icon">
+              <rect x="2" y="6" width="18" height="28" rx="4" fill="#a8a298" />
+              <rect x="44" y="6" width="18" height="28" rx="4" fill="#a8a298" />
+              <circle cx="32" cy="26" r="8" fill="#fff" stroke="#1d2a5b" stroke-width="2" />
+              <path d="M24 12 l-6 0 m0 0 l3 -3 m-3 3 l3 3 M40 12 l6 0 m0 0 l-3 -3 m3 3 l-3 3" stroke="#1d2a5b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <b>HOLD</b>
+            <span>walls open, gaps close</span>
+          </div>
+          <div class="howto-card">
+            <svg viewBox="0 0 64 40" class="howto-icon">
+              <ellipse cx="22" cy="34" rx="9" ry="5" fill="#8f8a82" />
+              <ellipse cx="40" cy="34" rx="9" ry="5" fill="#9f998f" />
+              <circle cx="31" cy="13" r="8" fill="#fff" stroke="#1d2a5b" stroke-width="2" />
+              <path d="M50 30 v-18 m0 0 l-4 5 m4 -5 l4 5" stroke="#1d2a5b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <b>SWIPE UP</b>
+            <span>to jump</span>
+          </div>
+          <div class="howto-card">
+            <svg viewBox="0 0 64 40" class="howto-icon">
+              <rect x="22" y="8" width="12" height="26" rx="3" fill="#a8a298" />
+              <circle cx="48" cy="26" r="8" fill="#fff" stroke="#1d2a5b" stroke-width="2" />
+              <path d="M4 20 h12 m-12 0 l4 -4 m-4 4 l4 4 M60 12 h-10 m10 0 l-4 -4 m4 4 l-4 4" stroke="#1d2a5b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <b>SWIPE ◀ ▶</b>
+            <span>dodge</span>
+          </div>
+          <div class="howto-card">
+            <svg viewBox="0 0 64 40" class="howto-icon">
+              <rect x="6" y="4" width="36" height="14" rx="3" fill="#ffd23f" stroke="#1d2a5b" stroke-width="2" />
+              <ellipse cx="24" cy="31" rx="12" ry="5" fill="#fff" stroke="#1d2a5b" stroke-width="2" />
+              <path d="M52 10 v18 m0 0 l-4 -5 m4 5 l4 -5" stroke="#1d2a5b" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            <b>SWIPE DOWN</b>
+            <span>slide under</span>
+          </div>
+        </div>
+        <div class="menu-corner">
+          <button id="menu-bank" class="bank gem-bank coin-bank" aria-label="Store"><i class="coin"></i><span id="menu-coins">0</span><b class="plus">+</b></button>
+          <button id="menu-gems" class="bank gem-bank" aria-label="Gem store"><span class="gem-ico">💎</span><span id="menu-gems-n">0</span><b class="plus">+</b></button>
+          <div class="toggles">
+            <button id="friends-btn" class="round-btn friends-btn" aria-label="Friends"><svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3.6" /><path d="M1.5 20a7 6.5 0 0 1 14 0Z" /><circle cx="17" cy="9" r="2.9" /><path d="M16.8 13.4a6 5.6 0 0 1 5.7 6.6h-5.2a8.7 8 0 0 0-2.6-5.9c.6-.4 1.3-.7 2.1-.7Z" /></svg><i id="friends-on" class="friends-on hidden">0</i></button>
+            <button class="round-btn toggle turn-btn hidden" aria-label="How runs are held"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" /></svg><b class="ask">?</b></button>
+            <button class="round-btn lang-btn" aria-label="Language"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#fff" stroke-width="2.2" /><path d="M3 12h18M12 3c-3 3-3 15 0 18M12 3c3 3 3 15 0 18" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" /></svg></button>
+            <button class="round-btn toggle music-btn" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.8V5.2l12-2.6v12.9a3 3 0 1 1-2-2.8V7.1l-8 1.8Z" /></svg></button>
+            <button class="round-btn toggle sound-btn" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" /></svg></button>
+          </div>
+        </div>
+        <div class="menu-actions">
+          <button id="play-btn" class="big-btn green"><span>PLAY</span><small id="play-stage">EARTH 1</small></button>
+          <div class="mode-row">
+            <button id="endless-btn" class="mode-btn"><svg viewBox="0 0 32 20"><path d="M9 4a6 6 0 1 0 0 12c3.3 0 5-2.7 7-6s3.7-6 7-6a6 6 0 1 1 0 12c-3.3 0-5-2.7-7-6S12.3 4 9 4Z" fill="none" stroke="#fff" stroke-width="3.2" /></svg><b>ENDLESS</b></button>
+            <button id="race-btn" class="mode-btn red"><svg viewBox="0 0 24 24"><path d="M4 3l7 7-2 2-7-7V3Zm16 0v2l-7 7-2-2 7-7h2ZM6.5 13.5l4 4-1.6 1.6-1.4-1.4-2.3 2.3-1.2-1.2 2.3-2.3-1.4-1.4Zm11 0 1.6 1.6-1.4 1.4 2.3 2.3-1.2 1.2-2.3-2.3-1.4 1.4-1.6-1.6Z" /></svg><b>LEAGUE</b></button>
+            <button id="dailyrun-btn" class="mode-btn gold"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2.4" /><path d="M3 10h18M8 3v4M16 3v4" stroke="#fff" stroke-width="2.4" stroke-linecap="round" /><path d="m12 12.3 1.1 2.2 2.4.3-1.8 1.7.5 2.4-2.2-1.2-2.2 1.2.5-2.4-1.8-1.7 2.4-.3Z" /></svg><b>DAILY</b><i id="dailyrun-dot" class="badge-dot mini hidden">!</i></button>
+            <button id="pass-chip" class="mode-btn purple" aria-label="Season pass">
+              <svg viewBox="0 0 24 24"><path d="m12 2.2 2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17.1l-6 3.4 1.3-6.7-5-4.6 6.8-.8Z" /></svg><b>PASS</b>
+              <span class="pass-chip-bar"><i id="pass-chip-fill"></i></span><small id="pass-chip-tier">TIER 0</small>
+              <i id="pass-dot" class="badge-dot mini hidden">!</i>
+            </button>
+          </div>
+          <div class="menu-row">
+            <button id="board-btn" class="big-btn blue small">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M6 3h12v3h3v2a5 5 0 0 1-5 5 6 6 0 0 1-3 2.6V18h3v3H8v-3h3v-2.4A6 6 0 0 1 8 13a5 5 0 0 1-5-5V6h3Zm0 5V8H5a3 3 0 0 0 1.4 2.5A7 7 0 0 1 6 8Zm12 0a7 7 0 0 1-.4 2.5A3 3 0 0 0 19 8Z" /></svg>
+              RANKS
+            </button>
+            <button id="missions-btn" class="big-btn orange small">
+              <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="#fff" stroke-width="2.6" /><circle cx="12" cy="12" r="4.3" fill="none" stroke="#fff" stroke-width="2.6" /><circle cx="12" cy="12" r="1.6" /></svg>
+              MISSIONS
+              <i class="badge-dot hidden"></i>
+            </button>
+            <button id="upgrades-btn" class="big-btn teal small">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M12 2.5 3.5 11H9v10h6V11h5.5Z" /></svg>
+              UPGRADES
+            </button>
+            <button id="shop-btn" class="big-btn purple small">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M6.5 14c0-5 2.3-8.5 5.5-8.5s5.5 3.5 5.5 8.5Z" /><path d="M1.5 15.2c3.5 2.3 17.5 2.3 21 0-.8 2.8-5 4.3-10.5 4.3S2.3 18 1.5 15.2Z" /></svg>
+              SKINS
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="friends" class="screen hidden">
+        <div class="card fr-card">
+          <div class="fr-head">
+            <div class="card-title">FRIENDS</div>
+            <button id="fr-close" class="round-btn" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" /></svg></button>
+          </div>
+          <div class="fr-cols">
+            <div class="fr-col">
+              <div id="fr-me" class="fr-me">
+                <div class="fr-me-who"><small>YOU</small><b id="fr-me-name" translate="no"></b></div>
+                <button id="fr-code-btn" class="fr-code-btn" aria-label="Copy my code"><small>MY CODE</small><b id="fr-code" translate="no">····-····</b></button>
+                <button id="fr-share" class="big-btn purple small">SHARE</button>
+              </div>
+              <div class="join-row"><input id="fr-q" maxlength="14" placeholder="NAME OR CODE" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" /><button id="fr-find" class="big-btn green small">SEARCH</button></div>
+              <div id="fr-note" class="race-note"></div>
+              <div class="fr-scroll fr-left">
+                <ul id="fr-results" class="friend-list"></ul>
+                <div class="friends-head"><b>IN THE GAME NOW</b><span id="fr-now-count"></span></div>
+                <ul id="fr-now" class="friend-list"></ul>
+              </div>
+            </div>
+            <div class="fr-col">
+              <div class="friends-head"><b>MY FRIENDS</b><span id="fr-count"></span></div>
+              <ul id="fr-list" class="friend-list fr-scroll"></ul>
+            </div>
+          </div>
+        </div>
+        <div id="fr-profile" class="fr-profile hidden">
+          <div class="card fp-card">
+            <div class="fp-top">
+              <div id="fp-thumb" class="thumb"></div>
+              <div class="fp-who">
+                <div id="fp-name" class="fp-name" translate="no"></div>
+                <div class="fp-line"><em id="fp-tier" class="tier-mini"></em><span id="fp-code" class="fp-code" translate="no"></span></div>
+                <div id="fp-status" class="fp-status"><i class="f-dot"></i><span id="fp-status-text"></span></div>
+              </div>
+            </div>
+            <div id="fp-stats" class="fp-stats"></div>
+            <div class="fp-btns">
+              <button id="fp-duel" class="big-btn green small">⚔️ CHALLENGE</button>
+              <button id="fp-add" class="big-btn blue small">ADD FRIEND</button>
+              <button id="fp-remove" class="big-btn blue small">REMOVE</button>
+              <button id="fp-close" class="big-btn purple small">CLOSE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="map" class="screen hidden">
+        <div class="map-top">
+          <button id="map-back" class="round-btn" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M16.2 3.3 7.5 12l8.7 8.7 2.3-2.3-6.4-6.4 6.4-6.4Z" /></svg>
+          </button>
+          <button id="map-chest" class="map-stars" aria-label="Star chest"><span class="star">★</span><span id="map-stars">0</span><small id="map-chest-goal"></small><i class="chest-ico">🎁</i></button>
+          <div class="bank"><i class="coin"></i><span id="map-coins">0</span></div>
+        </div>
+        <div id="map-scroll" class="map-scroll"><div id="map-path" class="map-path"></div></div>
+        <div id="stage-card" class="stage-sheet hidden">
+          <div class="stage-sheet-card">
+            <div id="sc-label" class="sc-label">EARTH 1</div>
+            <div id="sc-world" class="sc-world">STONE VALLEY</div>
+            <div id="sc-stars" class="sc-stars"></div>
+            <ul class="sc-goals">
+              <li><b>★</b> Reach the finish</li>
+              <li><b>★★</b> …and grab half the coins</li>
+              <li><b>★★★</b> …without a second chance</li>
+            </ul>
+            <div id="sc-info" class="sc-info"></div>
+            <button id="sc-play" class="big-btn green">PLAY</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="clear" class="screen hidden">
+        <div class="card clear-card">
+          <div id="clear-title" class="card-title">STAGE CLEAR!</div>
+          <div id="clear-sub" class="res-world"></div>
+          <div class="card-cols"><div class="card-main">
+          <div id="clear-stars" class="big-stars"></div>
+          <div id="clear-fail" class="fail-bar hidden"><div class="prog-bar"><i id="clear-fill"></i></div><span id="clear-pct">0%</span></div>
+          <div class="stats">
+            <div class="stat"><i class="coin"></i>Coins<small id="clear-bonus" class="st-bonus hidden"></small><b id="clear-coins">0</b></div>
+            <div id="clear-reward-line" class="stat hidden"><i class="dot yellow"></i><span id="clear-reward-text">Stage prize</span><b id="clear-reward">0</b></div>
+          </div>
+          </div><div class="card-side">
+          <div id="clear-level" class="res-level hidden"></div>
+          <div id="clear-goal" class="res-goal hidden"><div class="goal-text"></div><div class="goal-bar"><i></i></div></div>
+          <button id="clear-ad" class="big-btn purple small ad-btn hidden"></button>
+          <button id="clear-next" class="big-btn green">NEXT ▶</button>
+          <div class="card-row">
+            <button id="clear-map" class="round-btn blue" aria-label="Map">
+              <svg viewBox="0 0 24 24"><path d="M3 5.5 8.5 3l7 2.5L21 3v15.5L15.5 21l-7-2.5L3 21Zm6.5.2v10.8l5 1.8V7.5Z" /></svg>
+            </button>
+            <button id="clear-retry" class="round-btn blue" aria-label="Try again">
+              <svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.4 5h2.3A6 6 0 1 0 12 6v3L7 5l5-4Z" /></svg>
+            </button>
+            <button id="clear-shop" class="round-btn blue purple" aria-label="Skins">
+              <svg viewBox="0 0 24 24"><path d="M6.5 14c0-5 2.3-8.5 5.5-8.5s5.5 3.5 5.5 8.5Z" /><path d="M1.5 15.2c3.5 2.3 17.5 2.3 21 0-.8 2.8-5 4.3-10.5 4.3S2.3 18 1.5 15.2Z" /></svg>
+            </button>
+          </div>
+          </div></div>
+        </div>
+      </section>
+
+      <section id="endless" class="screen hidden">
+        <div class="card sheet-card">
+          <div class="card-title">ENDLESS</div>
+          <div class="sheet-sub">One run, from the very start. How far can you go? One hit and it's over… with two second chances!</div>
+          <div id="endless-best-line" class="sheet-best">BEST <b id="endless-best">0</b> m</div>
+          <button id="endless-go" class="big-btn green">RUN!</button>
+          <button id="endless-close" class="big-btn blue small">BACK</button>
+        </div>
+      </section>
+
+      <section id="dailyrun" class="screen hidden">
+        <div class="card sheet-card">
+          <div class="card-title">DAILY</div>
+          <div class="sheet-sub">One map, the same for everyone today!</div>
+          <div class="sheet-best">TODAY <b id="dailyrun-best">0</b> m</div>
+          <ul id="dailyrun-prizes" class="prizes"></ul>
+          <button id="dailyrun-go" class="big-btn green">PLAY</button>
+          <button id="weekly-open" class="big-btn purple small">🏆 WEEKLY CHALLENGE</button>
+          <button id="dailyrun-close" class="big-btn blue small">BACK</button>
+        </div>
+      </section>
+
+      <section id="weekly" class="screen hidden">
+        <div class="card sheet-card weekly-card">
+          <div class="card-title">WEEKLY</div>
+          <div class="sheet-sub">One map for everyone all week. The best 3 win 💎 gems!</div>
+          <div class="sheet-best">YOUR BEST <b id="weekly-best">0</b> m <span id="weekly-rank"></span></div>
+          <div id="weekly-ends" class="missions-timer"></div>
+          <ol id="weekly-list" class="board-list weekly-list"></ol>
+          <div class="prize-rules">1st 💎150 · 2nd 💎100 · 3rd 💎60 · top 10 💎25</div>
+          <button id="weekly-go" class="big-btn green">PLAY</button>
+          <button id="weekly-close" class="big-btn blue small">BACK</button>
+        </div>
+      </section>
+
+      <section id="racesheet" class="screen hidden">
+        <div class="card sheet-card race-card">
+          <div class="card-title">LEAGUE</div>
+          <div class="race-stats"><div id="race-wins" class="sheet-best">WINS <b>0</b></div><div id="race-tier" class="tier-badge hidden"></div><div id="league-gems" class="gem-badge">💎 0</div></div>
+          <div id="league-tabs" class="tabs">
+            <button class="tab active" data-tab="play">PLAY</button>
+            <button class="tab" data-tab="table">TABLE</button>
+            <button class="tab" data-tab="online">ONLINE<i id="lo-count" class="tab-n hidden">0</i></button>
+            <button class="tab" data-tab="prizes">PRIZES</button>
+          </div>
+          <div id="league-play" class="league-pane">
+          <div class="sheet-sub" data-i18n>Race real players! Grab <b class="q">?</b> boxes and send traps at the one ahead of you.</div>
+          <button id="race-quick" class="big-btn green">1 VS 3 <small>4 RACERS</small></button>
+          <div class="vs-row">
+            <button id="race-1v1" class="big-btn purple small">1 VS 1</button>
+            <button id="race-1v2" class="big-btn blue small">1 VS 2</button>
+          </div>
+          <div class="friend-row">
+            <button id="race-host" class="big-btn blue small">MAKE A PARTY</button>
+            <div class="join-row"><input id="race-code" inputmode="numeric" maxlength="4" placeholder="CODE" autocomplete="off" /><button id="race-join" class="big-btn purple small">JOIN</button></div>
+          </div>
+          <div id="friends-box" class="friends-box hidden">
+            <div class="friends-head"><b>FRIENDS</b><span id="my-username"></span><button id="friends-more" class="f-btn add">SEARCH · MY CODE</button></div>
+            <div class="join-row"><input id="friend-name" maxlength="14" placeholder="USERNAME" autocomplete="off" spellcheck="false" /><button id="friend-add" class="big-btn blue small">ADD</button></div>
+            <div id="friend-note" class="race-note"></div>
+            <button id="invite-share" class="big-btn purple small">📨 INVITE A FRIEND · 💎50 EACH</button>
+            <div id="invite-code-row" class="join-row"><input id="invite-code" maxlength="14" placeholder="WHO INVITED YOU?" autocomplete="off" spellcheck="false" /><button id="invite-claim" class="big-btn green small">GET 💎</button></div>
+            <ul id="friend-list" class="friend-list"></ul>
+          </div>
+          <div id="race-note" class="race-note"></div>
+          </div>
+          <div id="league-online" class="league-pane hidden">
+            <div class="sheet-sub">Everyone in the game right now. Challenge any of them to a duel: they get the invite on their screen.</div>
+            <ul id="lo-list" class="friend-list lo-list"></ul>
+            <div id="lo-note" class="race-note"></div>
+          </div>
+          <div id="league-table" class="league-pane hidden">
+            <div class="lt">
+              <div class="lt-head"><span class="lt-title">🏆 MONTHLY LEAGUE</span><span class="lt-time"><small>ENDS IN</small><b id="league-ends">–</b></span></div>
+              <div class="lt-row lt-cols"><span>#</span><span>PLAYER</span><span>W</span><span>L</span><span>PTS</span><span>PRIZE</span></div>
+              <div id="league-rows" class="lt-body"></div>
+            </div>
+            <div id="league-label" class="lt-note"></div>
+          </div>
+          <div id="league-prizes" class="league-pane hidden">
+            <div class="prize-rules">
+              <b>EARN 💎 GEMS IN THE LEAGUE</b>
+              <div data-i18n>End of the month: <b>1st 300</b> · 2nd 200 · 3rd 150 · top 10: 80 · top 50: 30 · 10+ races: 10</div>
+              <div>First time in a tier: Silver 20 · Gold 50 · Diamond 100 · Champion 200</div>
+            </div>
+            <ul id="gem-shop" class="gem-shop"></ul>
+          </div>
+          <button id="race-close" class="big-btn blue small">BACK</button>
+        </div>
+      </section>
+
+      <section id="finding" class="screen hidden">
+        <div class="card sheet-card">
+          <div id="finding-spin" class="spinner"></div>
+          <div id="finding-text" class="card-title finding-title">FINDING A RIVAL…</div>
+          <div id="finding-sub" class="sheet-sub"></div>
+          <button id="finding-cancel" class="big-btn blue small">CANCEL</button>
+        </div>
+      </section>
+
+      <section id="party" class="screen hidden">
+        <div class="card sheet-card race-card">
+          <div class="card-title">RACE PARTY</div>
+          <div class="party-code">CODE <b id="party-code">0000</b></div>
+          <div class="sheet-sub">Friends join with this code, or invite them below.</div>
+          <ul id="party-members" class="party-members"></ul>
+          <ul id="party-friends" class="friend-list"></ul>
+          <div id="party-note" class="race-note"></div>
+          <button id="party-share" class="big-btn purple small hidden">📨 SEND A MESSAGE</button>
+          <button id="party-start" class="big-btn green">START!</button>
+          <button id="party-leave" class="big-btn blue small">LEAVE</button>
+        </div>
+      </section>
+
+      <section id="raceover" class="screen hidden">
+        <div class="card clear-card">
+          <div id="ro-title" class="card-title">YOU WIN!</div>
+          <div id="ro-sub" class="res-world"></div>
+          <div class="card-cols"><div class="card-main">
+          <div id="ro-series" class="ro-series hidden"></div>
+          <ol id="ro-standings" class="standings"></ol>
+          <div class="stats">
+            <div class="stat"><i class="coin"></i>Coins<small id="ro-bonus" class="st-bonus hidden"></small><b id="ro-coins">0</b></div>
+            <div id="ro-league-line" class="stat hidden"><i class="dot purple"></i><span>League</span><small id="ro-tier" class="st-bonus"></small><b id="ro-league">…</b></div>
+          </div>
+          </div><div class="card-side">
+          <div id="ro-level" class="res-level hidden"></div>
+          <button id="ro-again" class="big-btn green">RACE AGAIN</button>
+          <div class="card-row">
+            <button id="ro-home" class="round-btn blue" aria-label="Home">
+              <svg viewBox="0 0 24 24"><path d="M12 3 L2 12 h3 v9 h5 v-6 h4 v6 h5 v-9 h3 Z" /></svg>
+            </button>
+            <button id="ro-shop" class="round-btn blue purple" aria-label="Skins">
+              <svg viewBox="0 0 24 24"><path d="M6.5 14c0-5 2.3-8.5 5.5-8.5s5.5 3.5 5.5 8.5Z" /><path d="M1.5 15.2c3.5 2.3 17.5 2.3 21 0-.8 2.8-5 4.3-10.5 4.3S2.3 18 1.5 15.2Z" /></svg>
+            </button>
+          </div>
+          </div></div>
+        </div>
+      </section>
+
+      <section id="shop" class="screen hidden">
+        <div class="shop-top">
+          <button id="shop-back" class="round-btn" aria-label="Back">
+            <svg viewBox="0 0 24 24"><path d="M16.2 3.3 7.5 12l8.7 8.7 2.3-2.3-6.4-6.4 6.4-6.4Z" /></svg>
+          </button>
+          <div class="shop-top-right">
+            <button id="box-btn" class="box-btn"><svg class="gift-icon" viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="32" rx="4" fill="#ff5c9d"/><rect x="4" y="18" width="56" height="12" rx="3" fill="#ff7ab0"/><rect x="28" y="18" width="8" height="40" fill="#ffd23f"/><path d="M32 18c-6-12-20-10-14-2 3 3 10 2 14 2Zm0 0c6-12 20-10 14-2-3 3-10 2-14 2Z" fill="#ffd23f"/></svg><span>BOX</span><i class="coin"></i>900</button>
+            <div class="bank"><i class="coin"></i><span id="shop-coins">0</span></div>
+          </div>
+        </div>
+        <div class="shop-panel">
+          <div class="shop-browse">
+          <div class="tabs">
+            <button class="tab active" data-tab="balls">BALLS</button>
+            <button class="tab" data-tab="friends">FRIENDS</button>
+            <button class="tab" data-tab="heroes">HEROES</button>
+            <button class="tab" data-tab="villains">VILLAINS</button>
+            <button class="tab" data-tab="hats">HATS</button>
+            <button class="tab" data-tab="pets">PETS</button>
+            <button class="tab" data-tab="weapons">WEAPONS</button>
+            <button class="tab" data-tab="trails">TRAILS</button>
+            <button class="tab" data-tab="faces">FACES</button>
+            <button class="tab" data-tab="style">STYLE</button>
+            <button class="tab" data-tab="skills">SKILLS</button>
+            <button class="tab" data-tab="squad">★ SQUAD</button>
+            <button class="tab" data-tab="gods">⚡ GODS</button>
+          </div>
+          <div id="shop-grid" class="shop-grid"></div>
+          </div>
+          <div class="shop-detail">
+            <div id="shop-power" class="shop-power hidden"></div>
+            <button id="shop-action" class="big-btn green">WEAR IT</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="upgrades" class="screen hidden">
+        <div class="card upgrades-card">
+          <div class="card-title">UPGRADES</div>
+          <div class="bank"><i class="coin"></i><span id="up-coins">0</span></div>
+          <ul id="upgrade-list"></ul>
+          <button id="upgrades-close" class="big-btn green small">BACK</button>
+        </div>
+      </section>
+
+      <section id="revive" class="screen hidden">
+        <div class="card revive-card">
+          <div class="card-title">SECOND CHANCE?</div>
+          <div class="revive-ring"><span id="revive-count">5</span></div>
+          <button id="revive-btn" class="big-btn green"></button>
+          <button id="revive-ad" class="big-btn purple small ad-btn hidden">▶ FREE REVIVE</button>
+          <div id="revive-left" class="revive-left"></div>
+          <button id="revive-skip" class="big-btn blue small">NO THANKS</button>
+        </div>
+      </section>
+
+      <section id="turn" class="screen hidden">
+        <div class="card turn-card">
+          <div class="card-title">HOW DO YOU WANT TO PLAY?</div>
+          <div class="turn-picks">
+            <button class="turn-pick" data-turn="portrait">
+              <svg viewBox="0 0 48 48"><rect x="14" y="4" width="20" height="40" rx="4" /><path d="M21 39h6" /></svg>
+              <b>UPRIGHT</b>
+            </button>
+            <button class="turn-pick" data-turn="landscape">
+              <svg viewBox="0 0 48 48"><rect x="4" y="14" width="40" height="20" rx="4" /><path d="M39 21v6" /></svg>
+              <b>SIDEWAYS</b>
+            </button>
+          </div>
+          <div class="turn-go">
+            <button id="turn-once" class="big-btn green">JUST THIS GAME</button>
+            <button id="turn-always" class="big-btn blue">ALWAYS</button>
+          </div>
+          <div class="turn-note">ALWAYS can be changed later, on the menu</div>
+          <button id="turn-back" class="big-btn blue small">BACK</button>
+        </div>
+      </section>
+
+      <section id="stake" class="screen hidden">
+        <div class="card turn-card">
+          <div class="card-title">1 VS 1: BEST OF THREE</div>
+          <div class="turn-note">The first to win 2 races wins the series.</div>
+          <div class="stake-picks">
+            <button class="stake-pick" data-stake="0"><b>FREE</b></button>
+            <button class="stake-pick" data-stake="100"><i class="coin"></i><b>100</b></button>
+            <button class="stake-pick" data-stake="500"><i class="coin"></i><b>500</b></button>
+            <button class="stake-pick" data-stake="2000"><i class="coin"></i><b>2,000</b></button>
+          </div>
+          <div id="stake-note" class="turn-note">Put in a stake: win the series and get double. Leave in the middle and it is gone.</div>
+          <div class="turn-go">
+            <button id="stake-back" class="big-btn blue">BACK</button>
+            <button id="stake-go" class="big-btn green">PLAY</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="update" class="screen hidden">
+        <div class="card update-card">
+          <div class="card-title">NEW UPDATE!</div>
+          <div class="update-gift">🎁</div>
+          <div class="sheet-sub">A new version of Squishy Run is ready, with new stuff to play. Update to get it!</div>
+          <button id="update-go" class="big-btn green">UPDATE NOW</button>
+          <button id="update-later" class="big-btn blue small">LATER</button>
+        </div>
+      </section>
+
+      <section id="news" class="screen hidden">
+        <div class="card news-card">
+          <div class="card-title">WHAT'S NEW</div>
+          <div id="news-version" class="news-version"></div>
+          <ul id="news-list" class="news-list"></ul>
+          <button id="news-close" class="big-btn green">LET'S GO!</button>
+        </div>
+      </section>
+
+      <section id="daily" class="screen hidden">
+        <div class="card daily-card">
+          <div class="card-title">DAILY GIFT</div>
+          <div class="daily-sub">Come back every day for a bigger gift!</div>
+          <div id="daily-days" class="daily-days"></div>
+          <button id="daily-claim" class="big-btn green">CLAIM</button>
+        </div>
+      </section>
+
+      <section id="box" class="screen reveal hidden">
+        <div class="rv-back"></div>
+        <div class="rv-rays"></div>
+        <canvas id="rv-fx" class="rv-fx"></canvas>
+        <div class="rv-top">
+          <div id="rv-title" class="rv-title">MYSTERY BOX</div>
+          <div class="rv-wallet">
+            <div id="rv-bank-coins" class="bank"><i class="coin"></i><span id="rv-coins">0</span></div>
+            <div id="rv-bank-gems" class="bank"><span class="gem-ico">💎</span><span id="rv-gems">0</span></div>
+          </div>
+        </div>
+        <div id="rv-stage" class="rv-stage">
+          <div class="rv-spot"></div>
+          <div class="rv-glow"></div>
+          <div id="rv-box" class="rv-box">
+            <span id="rv-shake" class="rv-shake"><span id="rv-squash" class="rv-squash">
+            <img class="rv-art rv-gift" src="ui/box-gift.png" alt="" draggable="false" />
+            <span class="rv-art rv-tub"><img class="tub-base" src="ui/tub-base.png" alt="" draggable="false" /><img class="tub-lid" src="ui/tub-lid.png" alt="" draggable="false" /></span>
+            </span></span>
+            <div id="rv-hint" class="rv-hint hidden">TAP!</div>
+          </div>
+          <div id="rv-item" class="rv-item hidden">
+            <div id="rv-name" class="rv-name"></div>
+            <div class="rv-thumb-wrap"><img class="tub-under" src="ui/tub-base.png" alt="" draggable="false" /><div id="rv-thumb" class="thumb"></div><img class="tub-over" src="ui/tub-front.png" alt="" draggable="false" /></div>
+            <div class="rv-under"><span id="rv-amount" class="rv-amount"></span><span id="rv-rarity" class="rv-rarity"></span><span id="rv-label" class="rv-label"></span></div>
+            <div id="rv-parts" class="rv-parts hidden"></div>
+          </div>
+        </div>
+        <div id="rv-left" class="rv-left hidden"><span>ITEMS LEFT</span><b id="rv-left-n">1</b></div>
+        <div class="rv-btns">
+          <button id="rv-wear" class="big-btn blue small hidden">WEAR IT</button>
+          <button id="box-close" class="big-btn green small hidden">NICE!</button>
+        </div>
+      </section>
+
+      <section id="missions" class="screen hidden">
+        <div class="card missions-card">
+          <div class="card-title">MISSIONS</div>
+          <div id="missions-tabs" class="tabs">
+            <button class="tab active" data-tab="daily">DAILY</button>
+            <button class="tab" data-tab="monthly">MONTHLY</button>
+            <button class="tab" data-tab="trophies">TROPHIES<i class="badge-dot tab-dot hidden"></i></button>
+          </div>
+          <div id="missions-daily" class="missions-pane">
+            <div id="missions-timer" class="missions-timer"></div>
+            <ul id="mission-list"></ul>
+            <div id="mission-bonus" class="mission bonus"></div>
+          </div>
+          <div id="missions-monthly" class="missions-pane hidden">
+            <div id="month-timer" class="missions-timer"></div>
+            <ul id="month-list"></ul>
+            <div id="month-bonus" class="mission bonus"></div>
+          </div>
+          <div id="missions-trophies" class="missions-pane hidden">
+            <div id="level-line" class="level-line"></div>
+            <ul id="trophy-list"></ul>
+          </div>
+          <button id="missions-close" class="big-btn green small">BACK</button>
+        </div>
+      </section>
+
+      <section id="store" class="screen hidden">
+        <div class="card store-card">
+          <div class="card-title">STORE</div>
+          <div id="store-starter" class="store-starter"></div>
+          <ul id="store-list" class="store-list"></ul>
+          <div id="store-note" class="store-note"></div>
+          <button id="store-close" class="big-btn green small">BACK</button>
+        </div>
+      </section>
+
+      <section id="pass" class="screen hidden">
+        <div class="card pass-card">
+          <div class="card-title" id="pass-title">SEASON PASS</div>
+          <div class="sheet-sub" id="pass-sub"></div>
+          <div class="pass-progress">
+            <b id="pass-tier">TIER 0</b>
+            <div class="m-bar"><i id="pass-fill"></i></div>
+            <span id="pass-xp"></span>
+          </div>
+          <div class="pass-head">THIS WEEK'S CHALLENGES <span id="pass-week"></span></div>
+          <ul id="pass-challenges" class="pass-challenges"></ul>
+          <div class="pass-head premium-head">★ THIS SEASON'S HEROES <span id="pass-premium-state"></span></div>
+          <div class="pass-season">
+            <div id="pass-heroes" class="pass-heroes"></div>
+            <div id="pass-premium-get" class="pass-premium-get">
+              <b class="pp-title">★ PREMIUM PASS</b>
+              <ul id="pass-perks" class="pass-perks"></ul>
+              <div class="pp-buy"><button id="pass-buy" class="big-btn purple small">GET PREMIUM</button><button id="pass-buy-gems" class="big-btn blue small"></button></div>
+            </div>
+          </div>
+          <div class="pass-code"><input id="pass-code" placeholder="Tester code" maxlength="20" autocomplete="off" spellcheck="false" /><button id="pass-code-go" class="big-btn purple small">OPEN</button></div>
+          <div class="pass-head">REWARDS <span>tap to claim</span></div>
+          <div class="pass-track-wrap">
+            <div class="pass-rows"><span>FREE</span><span>★ PREMIUM</span></div>
+            <div id="pass-track" class="pass-track"></div>
+          </div>
+          <button id="pass-skip" class="big-btn blue small"></button>
+          <button id="pass-close" class="big-btn green small">BACK</button>
+        </div>
+      </section>
+
+      <section id="name-screen" class="screen hidden">
+        <form id="name-form" class="card">
+          <div class="card-title">PICK A USERNAME</div>
+          <div class="sheet-sub">Friends add you by it. Letters and numbers, no spaces.</div>
+          <input id="name-input" maxlength="14" autocomplete="nickname" autocapitalize="words" spellcheck="false" placeholder="Username" />
+          <div id="name-error" class="name-error"></div>
+          <button type="submit" class="big-btn green">LET'S GO!</button>
+          <div id="google-box" class="google-box hidden">
+            <button type="button" id="google-btn" class="google-btn">
+              <svg viewBox="0 0 48 48"><path fill="#ffc107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.4-.4-3.5Z" /><path fill="#ff3d00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7Z" /><path fill="#4caf50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44Z" /><path fill="#1976d2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5Z" /></svg>
+              <span>SIGN IN WITH GOOGLE</span>
+            </button>
+            <div id="google-note" class="google-note">Keep your progress safe and play on any phone</div>
+          </div>
+          <button type="button" id="delete-open" class="delete-open">DELETE MY ACCOUNT</button>
+        </form>
+      </section>
+
+      <section id="delete" class="screen hidden">
+        <div class="card delete-card">
+          <div class="card-title">DELETE YOUR ACCOUNT?</div>
+          <div class="sheet-sub">Everything is deleted for good: your name, your friends, your league results and records, your cloud save, and all your progress, coins and characters on this phone.</div>
+          <div class="delete-warn">This cannot be undone. Things you bought are not refunded.</div>
+          <label class="delete-ask"><span>To be sure, type the answer:</span><b id="delete-q" translate="no">2 + 2 =</b><input id="delete-a" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="?" /></label>
+          <div id="delete-note" class="name-error"></div>
+          <button id="delete-go" class="big-btn red small" disabled>DELETE FOREVER</button>
+          <button id="delete-cancel" class="big-btn green">KEEP MY ACCOUNT</button>
+        </div>
+      </section>
+
+      <section id="cloud" class="screen hidden">
+        <div class="card">
+          <div class="card-title">WHICH GAME?</div>
+          <div class="sheet-sub">This Google account already has a saved game. Keep one; the other is replaced.</div>
+          <button id="cloud-pick-cloud" class="save-pick"><b>☁ SAVED IN THE CLOUD</b><span id="cloud-sum-cloud"></span></button>
+          <button id="cloud-pick-phone" class="save-pick"><b>📱 ON THIS PHONE</b><span id="cloud-sum-phone"></span></button>
+        </div>
+      </section>
+
+      <section id="board" class="screen hidden">
+        <div class="card board-card">
+          <div class="card-title">LEADERBOARD</div>
+          <div id="board-tabs" class="tabs hidden">
+            <button class="tab active" data-tab="world">FARTHEST</button>
+            <button class="tab" data-tab="friends">FRIENDS</button>
+          </div>
+          <div id="board-label" class="board-label"></div>
+          <ol id="board-list"></ol>
+          <button id="board-close" class="big-btn green small">BACK</button>
+        </div>
+      </section>
+
+      <section id="pause" class="screen hidden">
+        <div class="card">
+          <div class="card-title">PAUSED</div>
+          <button id="resume-btn" class="big-btn green">RESUME</button>
+          <button id="quit-btn" class="big-btn blue small">HOME</button>
+          <button id="pause-feedback-btn" class="feedback-btn in-card">✉️ <span>FEEDBACK</span></button>
+          <div class="toggles">
+            <button class="round-btn toggle music-btn" aria-label="Music"><svg viewBox="0 0 24 24"><path d="M9 18.5a3 3 0 1 1-2-2.8V5.2l12-2.6v12.9a3 3 0 1 1-2-2.8V7.1l-8 1.8Z" /></svg></button>
+            <button class="round-btn toggle sound-btn" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4.5v15L7 15H3Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" /></svg></button>
+            <button class="round-btn toggle vibe-btn" aria-label="Vibration"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.5" /><path d="M3.5 8v8M20.5 8v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round" /></svg></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="screen hidden">
+        <div class="card results-card">
+          <svg class="crown" viewBox="0 0 64 44">
+            <path d="M6 14 L18 26 L32 6 L46 26 L58 14 L54 40 L10 40 Z" fill="#ffd23f" stroke="#1d2a5b" stroke-width="3.5" stroke-linejoin="round" />
+            <circle cx="32" cy="6" r="4" fill="#ff5c9d" stroke="#1d2a5b" stroke-width="2.5" />
+            <circle cx="6" cy="14" r="3.5" fill="#3f9bff" stroke="#1d2a5b" stroke-width="2.5" />
+            <circle cx="58" cy="14" r="3.5" fill="#3f9bff" stroke="#1d2a5b" stroke-width="2.5" />
+          </svg>
+          <div id="new-best" class="ribbon">NEW BEST!</div>
+          <div id="res-world" class="res-world"></div>
+          <div class="card-cols"><div class="card-main">
+          <div class="final"><span id="final-dist">0</span> <small>m</small></div>
+          <div id="res-best-line" class="best-sub"><span id="res-best-label">Best</span>: <span id="res-best">0</span> m</div>
+          <div id="res-rank" class="res-rank hidden"></div>
+          <div class="stats">
+            <div class="stat"><i class="coin"></i>Coins<small id="st-bonus" class="st-bonus hidden"></small><b id="st-coins">0</b></div>
+            <div class="stat"><i class="dot purple"></i>Max Combo<b id="st-combo">x0</b></div>
+            <div class="stat"><i class="dot yellow"></i>Squeezes<b id="st-squeezes">0</b></div>
+          </div>
+          </div><div class="card-side">
+          <div id="res-level" class="res-level hidden"></div>
+          <div id="res-goal" class="res-goal hidden"><div class="goal-text"></div><div class="goal-bar"><i></i></div></div>
+          <button id="res-ad" class="big-btn purple small ad-btn hidden"></button>
+          <button id="again-btn" class="big-btn green">PLAY AGAIN</button>
+          <div class="card-row">
+            <button id="home-btn" class="round-btn blue" aria-label="Home">
+              <svg viewBox="0 0 24 24"><path d="M12 3 L2 12 h3 v9 h5 v-6 h4 v6 h5 v-9 h3 Z" /></svg>
+            </button>
+            <button id="res-share-btn" class="round-btn blue green" aria-label="Share">
+              <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" fill="none" stroke="#fff" stroke-width="2.2" /></svg>
+            </button>
+            <button id="res-board-btn" class="round-btn blue" aria-label="Leaderboard">
+              <svg viewBox="0 0 24 24"><path d="M6 3h12v3h3v2a5 5 0 0 1-5 5 6 6 0 0 1-3 2.6V18h3v3H8v-3h3v-2.4A6 6 0 0 1 8 13a5 5 0 0 1-5-5V6h3Zm0 5V8H5a3 3 0 0 0 1.4 2.5A7 7 0 0 1 6 8Zm12 0a7 7 0 0 1-.4 2.5A3 3 0 0 0 19 8Z" /></svg>
+            </button>
+            <button id="res-missions-btn" class="round-btn blue orange" aria-label="Missions">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7" fill="none" stroke="#fff" stroke-width="2.6" /><circle cx="12" cy="12" r="4.3" fill="none" stroke="#fff" stroke-width="2.6" /><circle cx="12" cy="12" r="1.6" /></svg>
+              <i class="badge-dot hidden"></i>
+            </button>
+            <button id="res-shop-btn" class="round-btn blue purple" aria-label="Skins">
+              <svg viewBox="0 0 24 24"><path d="M6.5 14c0-5 2.3-8.5 5.5-8.5s5.5 3.5 5.5 8.5Z" /><path d="M1.5 15.2c3.5 2.3 17.5 2.3 21 0-.8 2.8-5 4.3-10.5 4.3S2.3 18 1.5 15.2Z" /></svg>
+            </button>
+          </div>
+          </div></div>
+        </div>
+      </section>
+      <div id="toast" class="hidden"><b>✓ MISSION COMPLETE</b><span id="toast-text"></span></div>
+    </div>
+  </body>
+</html>
