@@ -16,9 +16,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-title" content="Squishy Run" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <script type="module" crossorigin src="/squishy-run/play/assets/index-24qaXjg9.js"></script>
+    <script type="module" crossorigin src="/squishy-run/play/assets/index-BEbbw1Ah.js"></script>
     <link rel="modulepreload" crossorigin href="/squishy-run/play/assets/modulepreload-polyfill-P2Xu9kJm.js">
-    <link rel="stylesheet" crossorigin href="/squishy-run/play/assets/index-BJTwBVsQ.css">
+    <link rel="stylesheet" crossorigin href="/squishy-run/play/assets/index-UrfAzfxh.css">
   </head>
   <body>
     <div id="loading" class="loading">
@@ -358,6 +358,7 @@
           <div class="vs-row">
             <button id="race-1v1" class="big-btn purple small">1 VS 1</button>
             <button id="race-1v2" class="big-btn blue small">1 VS 2</button>
+            <button id="race-arena" class="big-btn orange small">🥊 ARENA</button>
           </div>
           <div class="friend-row">
             <button id="race-host" class="big-btn blue small">MAKE A PARTY</button>
@@ -413,6 +414,8 @@
           <div class="party-code">CODE <b id="party-code">0000</b></div>
           <div class="sheet-sub">Friends join with this code, or invite them below.</div>
           <ul id="party-members" class="party-members"></ul>
+          <div id="party-modes" class="pm-row"><button class="pm-btn" data-mode="race">🏁 RACE<small>first over the line</small></button><button class="pm-btn" data-mode="knockout">💥 KNOCKOUT<small>last one through a gate is out</small></button><button class="pm-btn" data-mode="arena">🥊 ARENA<small>push them off the island</small></button></div>
+          <div class="track-pick"><div id="party-track-label" class="tp-label">PICK THE TRACK</div><div id="party-tracks" class="tp-row"></div></div>
           <ul id="party-friends" class="friend-list"></ul>
           <div id="party-note" class="race-note"></div>
           <button id="party-share" class="big-btn purple small hidden">📨 SEND A MESSAGE</button>
@@ -435,6 +438,7 @@
           </div><div class="card-side">
           <div id="ro-level" class="res-level hidden"></div>
           <button id="ro-again" class="big-btn green">RACE AGAIN</button>
+          <button id="ro-clip" class="big-btn purple small hidden">📤 SHARE THE CLIP</button>
           <div class="card-row">
             <button id="ro-home" class="round-btn blue" aria-label="Home">
               <svg viewBox="0 0 24 24"><path d="M12 3 L2 12 h3 v9 h5 v-6 h4 v6 h5 v-9 h3 Z" /></svg>
@@ -786,6 +790,6 @@
         </div>
       </section>
       <div id="toast" class="hidden"><b>✓ MISSION COMPLETE</b><span id="toast-text"></span></div>
-    </div>
+    </div>
   </body>
 </html>
